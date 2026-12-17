@@ -1,0 +1,30 @@
+name: Windows - AnyDesk
+
+on:
+  workflow_dispatch:
+
+jobs:
+  setup-anydesk:
+    runs-on: windows-latest
+    timeout-minutes: 360
+    steps:
+      - name: Download and install AnyDesk
+        shell: pwsh
+        run: |
+          $installer = "$env:TEMP\AnyDesk.exe"
+          Invoke-WebRequest -Uri "https://anydesk.com" -OutFile $installer
+          Start-Process -FilePath $installer -ArgumentList "--install `"C:\Program Files (x86)\AnyDesk`" --start-with-win --silent" -Wait
+
+      - name: Set password and print AnyDesk ID
+        shell: pwsh
+        env:
+          ANYDESK_PASSWORD: ${{ secrets.ANYDESK_PASSWORD }}
+        run: |
+          $anydesk = "C:\Program Files (x86)\AnyDesk\AnyDesk.exe"
+          $env:ANYDESK_PASSWORD | & $anydesk --set-password
+          $id = & $anydesk --get-id
+          Write-Host "AnyDesk ID: $id"
+
+      - name: Keep runner active
+        shell: pwsh
+        run: Start-Sleep -Seconds 14400
