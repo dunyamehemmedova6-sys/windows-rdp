@@ -1,0 +1,7 @@
+name: Build RDP Artifact
+on: workflow_dispatch
+jobs:
+  session:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/upload-artifact@v4
